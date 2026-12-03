@@ -30,6 +30,8 @@ services:
       context: ./kdoapp
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        # Horodatage fourni au déploiement : rejoue `apk upgrade` dans l'étape runner
+        APK_REFRESH: ${APK_REFRESH:-}
     depends_on:
       - fastapi
     container_name: kdo-frontend
