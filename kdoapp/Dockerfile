@@ -61,9 +61,17 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 
-# Bibliothèques nécessaires à Node.js,
-# certificats TLS et gestion des signaux
-RUN apk add --no-cache \
+# Change à chaque déploiement (valeur fournie par le script de déploiement)
+# pour invalider le cache à partir d'ici seulement : le npm ci et le
+# next build des étapes précédentes restent en cache.
+ARG APK_REFRESH=""
+
+# Applique d'abord les correctifs de sécurité Alpine publiés après la
+# construction de l'image de base (ex. busybox 1.37.0-r32, libssl3/libcrypto3
+# 3.5.10-r0), puis installe les bibliothèques nécessaires à Node.js,
+# les certificats TLS et la gestion des signaux
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
       libatomic \
       libstdc++ \
       ca-certificates \
