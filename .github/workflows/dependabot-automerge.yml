@@ -20,7 +20,11 @@ permissions:
 jobs:
   automerge:
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    # Jamais sur les mises à jour d'actions : `pull_request` exécute le workflow de la
+    # PR, donc une action pas encore relue tournerait ici avec des droits d'écriture.
+    if: >-
+      github.actor == 'dependabot[bot]' &&
+      !startsWith(github.head_ref, 'dependabot/github_actions/')
     steps:
       - name: Récupérer les métadonnées Dependabot
         id: meta
