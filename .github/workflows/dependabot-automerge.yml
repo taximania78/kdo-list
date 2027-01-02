@@ -1,15 +1,17 @@
 name: Dependabot auto-merge
 
 # Auto-merge des PRs Dependabot UNIQUEMENT pour les patches.
-# Repo public : auto-merge GitHub + ruleset disponibles. GitHub n'enclenche le
-# merge qu'une fois les checks requis du ruleset protect-main verts.
+# GitHub n'enclenche le merge qu'une fois les checks requis de `main` verts.
 #
 # Prérequis (déjà en place) :
 #   - "Allow auto-merge" activé (Settings > General > Pull Requests).
-#   - Ruleset protect-main avec checks requis "Backend Tests (FastAPI)" et
-#     "Frontend Tests (Next.js)". Sans check requis, --auto fusionnerait aussitôt.
+#   - Protection de la branche main (Settings > Branches) avec checks requis
+#     "Backend Tests (FastAPI)" et "Frontend Tests (Next.js)". Sans check requis,
+#     --auto fusionnerait aussitôt.
 
-on: pull_request_target
+# `pull_request` et non `pull_request_target` : GitHub bloque ce dernier par défaut
+# sur les dépôts publics (startup_failure depuis le 3 décembre 2026).
+on: pull_request
 
 permissions:
   contents: write
