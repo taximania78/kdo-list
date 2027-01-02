@@ -16,8 +16,14 @@
 #   minor (npm/pip)    -> 👀 PR groupée, merge manuel
 #   major (npm/pip)    -> 👀 PR individuelle, merge manuel (relire les breaking changes)
 #   github-actions     -> 👀 PR groupée tous types, merge manuel
-#   @types/node major  -> 🚫 ignoré (runtime CI = Node 24, on ne chasse pas les majors)
+#   version bloquée    -> 🚫 `ignore` (voir ci-dessous)
 #   faille de sécurité -> 🤖 PR Dependabot security update (toujours, hors cycle)
+#
+# Un `ignore` rend Dependabot muet. Chacun doit donc :
+#   - bloquer avec `versions: [">=X"]` sur une ligne, et non `update-types` : une PR
+#     de sécurité peut elle aussi proposer la version bloquée ;
+#   - dire pourquoi, et à quelle condition le retirer ;
+#   - avoir son contrôle dans scripts/veille-dependances.mjs (la CI le vérifie).
 version: 2
 updates:
   # ── Frontend : Next.js / npm (lit package-lock.json) ──────────────────────
@@ -52,11 +58,17 @@ updates:
           - "minor"
     # Majors hors groupe -> 1 PR par paquet, merge manuel.
     ignore:
-      # Le runtime tourne sur Node 24 (CI node-version: 24). On ne saute pas les
-      # majors de @types/node pour ne pas typer contre des API non exécutées.
+      # Le site tourne sur Node 24 (kdoapp/Dockerfile) : des types plus récents
+      # décriraient des API absentes à l'exécution.
+      # À relever en même temps que la version de Node du Dockerfile.
       - dependency-name: "@types/node"
-        update-types:
-          - "version-update:semver-major"
+        versions: [">=25"]
+      # typescript-eslint et eslint-config-next exigent TypeScript <6.1.0 : au-delà,
+      # `npm run lint` plante au démarrage (PR #164).
+      # À retirer quand les deux accepteront une version plus récente. Suivi amont :
+      # https://github.com/typescript-eslint/typescript-eslint/issues/13496
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
 
   # ── Backend : FastAPI / pip (lit requirements.txt) ────────────────────────
   - package-ecosystem: "pip"
